@@ -2,25 +2,16 @@
 
 Telemetry and benchmarks for [Moonshine](https://github.com/hgaiser/moonshine).
 
-- Moonshine's pipeline stats:
-  - timing: capture, convert, encode, send
-  - pacing, bitrate
-  - GPU and CPU util
-- OTLP for existing telemetry
-- Pre-configured Grafana boards
-- Trace support for the frames that run over budget
-- Comparison of a proposed change against main, from real streams
-
-> [!WARNING]
-> moonshine-otel reads Moonshine's statistics socket, which isn't merged yet:
-> [hgaiser/moonshine#257](https://github.com/hgaiser/moonshine/pull/257). Until it's in a Moonshine release, run
-> Moonshine built from that branch.
+- Records how long each stage of the pipeline takes, plus pacing, bitrate, and GPU and CPU use
+- Comes with Grafana boards, or sends OTLP to a collector you already have
+- Traces the frames that run over budget
+- Compares two builds from real streams
 
 ## Prerequisites
 
 - podman 4.4 or newer
-- Moonshine, installed any of the [ways its README lists](https://github.com/hgaiser/moonshine#installation), with
-  the statistics socket turned on (see below)
+- [Moonshine](https://github.com/hgaiser/moonshine#installation) 0.17.1 or newer, with its statistics socket turned on
+  (see below)
 - `~/.local/bin` in your `PATH`
 
 ## Install
@@ -31,8 +22,8 @@ curl -fL https://github.com/porkloin/moonshine-otel/releases/latest/download/moo
 systemctl --user daemon-reload
 ```
 
-That puts the `moonshine-otel` tools in `~/.local/bin`, plus their user services. Installing starts nothing; the
-quick start below picks what runs. To build from source instead: `just install`.
+This installs the tools to `~/.local/bin` and adds their user services, but doesn't start anything. To build from
+source instead, run `just install`.
 
 ## Quick start
 
@@ -91,17 +82,25 @@ moonshine-otel watch --results-dir mine     # the same with your branch's Moonsh
 moonshine-otel compare main mine
 ```
 
-Streams with the same settings count as repeats, and only differences beyond their run-to-run noise are flagged.
-`compare` exits 1 on a regression; `--format markdown` gives a table for a pull request.
+Streams with the same settings count as repeats, and only differences larger than the noise between them are flagged.
+`compare` exits 1 on a regression. Add `--format markdown` for a table you can paste into a pull request.
 
 [moonshine-test-headless](https://github.com/porkloin/moonshine-test-headless) does all of this in one command with
 `--baseline`.
 
 ## Charts
 
-`moonshine-otel plot` draws charts as SVG and PNG, ready to attach to a pull request: click-to-flash latency per
-build, a timeline of one stream's frames, frame pacing per stream, or time per pipeline stage. `--help` has the details.
+`moonshine-otel plot` draws charts as SVG and PNG, from result files or gamestream-test-client's output:
+
+```sh
+moonshine-otel plot clicks main=main.json mine=mine.json --out clicks
+moonshine-otel plot timeline stream.csv --out timeline
+moonshine-otel plot pacing main=main.csv mine=mine.csv --out pacing
+moonshine-otel plot stages main=main.frames.csv mine=mine.frames.csv --out stages
+```
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for what the numbers mean and how it all fits together.
 
 ## License
 
-BSD-2-Clause.
+BSD-2-Clause
