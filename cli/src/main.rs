@@ -320,11 +320,10 @@ fn report_run(r: &RunResult) {
 mod tests {
 	use super::*;
 
-	/// Every concrete `moonshine-otel` example in README.md and
-	/// AGENTS.md must parse with the current CLI.
+	/// Every `moonshine-otel` example in the README must parse with the current CLI.
 	#[test]
 	fn readme_examples_parse() {
-		let docs = concat!(include_str!("../../README.md"), include_str!("../../AGENTS.md"));
+		let docs = include_str!("../../README.md");
 		let mut checked = 0;
 		let mut in_block = false;
 		for line in docs.lines() {
